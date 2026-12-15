@@ -93,6 +93,11 @@ final class ThermalStateEngineTests: XCTestCase {
         let suppressedWarm = engine.evaluate(rawState: .fair, battery: unpluggedBattery, preferences: prefs, now: t0.addingTimeInterval(60))
         XCTAssertNil(suppressedWarm)
 
+        // Cool back to nominal for 30s debounce before testing post-cooldown escalation
+        _ = engine.evaluate(rawState: .nominal, battery: unpluggedBattery, preferences: prefs, now: t0.addingTimeInterval(65))
+        _ = engine.evaluate(rawState: .nominal, battery: unpluggedBattery, preferences: prefs, now: t0.addingTimeInterval(96))
+        XCTAssertEqual(engine.currentLevel, .normal)
+
         // After cooldown expires (> 120s since t0+5s), warming again notifies
         let allowedWarm = engine.evaluate(rawState: .fair, battery: unpluggedBattery, preferences: prefs, now: t0.addingTimeInterval(140))
         XCTAssertEqual(allowedWarm?.targetLevel, .warm)

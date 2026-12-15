@@ -19,15 +19,17 @@ targets:
     deploymentTarget: "16.2"
     sources:
       - path: ThermalGuard
+        excludes:
+          - Info.plist
       - path: Shared
-    info:
-      path: ThermalGuard/Info.plist
     dependencies:
       - target: ThermalGuardWidget
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.thermalguard.app
         PRODUCT_NAME: ThermalGuard
+        INFOPLIST_FILE: ThermalGuard/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
 
@@ -37,13 +39,14 @@ targets:
     deploymentTarget: "16.2"
     sources:
       - path: ThermalGuardWidget
+        excludes:
+          - Info.plist
       - path: Shared
-    info:
-      path: ThermalGuardWidget/Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.thermalguard.app.widget
         PRODUCT_NAME: ThermalGuardWidget
+        INFOPLIST_FILE: ThermalGuardWidget/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         SKIP_INSTALL: YES
 

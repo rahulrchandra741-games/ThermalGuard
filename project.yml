@@ -1,0 +1,81 @@
+name: ThermalGuard
+options:
+  bundleIdPrefix: com.thermalguard
+  deploymentTarget:
+    iOS: "16.2"
+  xcodeVersion: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+
+targets:
+  ThermalGuard:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.2"
+    sources:
+      - path: ThermalGuard
+      - path: Shared
+    info:
+      path: ThermalGuard/Info.plist
+    dependencies:
+      - target: ThermalGuardWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thermalguard.app
+        PRODUCT_NAME: ThermalGuard
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+
+  ThermalGuardWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.2"
+    sources:
+      - path: ThermalGuardWidget
+      - path: Shared
+    info:
+      path: ThermalGuardWidget/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thermalguard.app.widget
+        PRODUCT_NAME: ThermalGuardWidget
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+
+  ThermalGuardTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "16.2"
+    sources:
+      - path: ThermalGuardTests
+    dependencies:
+      - target: ThermalGuard
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thermalguard.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ThermalGuard.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ThermalGuard"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  ThermalGuard:
+    build:
+      targets:
+        ThermalGuard: all
+        ThermalGuardWidget: all
+        ThermalGuardTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ThermalGuardTests
+    archive:
+      config: Release

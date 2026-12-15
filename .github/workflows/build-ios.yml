@@ -26,32 +26,46 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen_dist
+          XCODEGEN_BIN=$(dirname "$(find /tmp/xcodegen_dist -name xcodegen -type f | head -n 1)")
+          chmod +x "$XCODEGEN_BIN/xcodegen"
+          echo "$XCODEGEN_BIN" >> "$GITHUB_PATH"
+          "$XCODEGEN_BIN/xcodegen" --version
 
       - name: Generate Xcode project
         run: xcodegen generate
 
       - name: Run unit tests on iOS Simulator
         run: |
-          SIM_ID=$(xcrun simctl list devices available -j | python3 -c "
-          import json, sys
+          SDK_VER=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          echo "Active iOS Simulator SDK: $SDK_VER"
+          SIM_ID=$(SDK_VER="$SDK_VER" xcrun simctl list devices available -j | python3 -c "
+          import json, os, sys
+          sdk_tag = 'iOS-' + os.environ['SDK_VER'].replace('.', '-')
           data = json.load(sys.stdin)
-          for runtime, devices in sorted(data.get('devices', {}).items(), reverse=True):
-              if 'iOS' not in runtime:
-                  continue
-              for d in devices:
-                  if d.get('isAvailable') and 'iPhone' in d.get('name', ''):
-                      print(d['udid'])
-                      sys.exit(0)
+          devices_map = data.get('devices', {})
+          # Prefer runtime matching active Xcode SDK
+          for runtime, devices in sorted(devices_map.items(), reverse=True):
+              if sdk_tag in runtime:
+                  for d in devices:
+                      if d.get('isAvailable') and 'iPhone' in d.get('name', ''):
+                          print(d['udid'])
+                          sys.exit(0)
+          # Fallback to newest available iPhone simulator
+          for runtime, devices in sorted(devices_map.items(), reverse=True):
+              if 'iOS' in runtime:
+                  for d in devices:
+                      if d.get('isAvailable') and 'iPhone' in d.get('name', ''):
+                          print(d['udid'])
+                          sys.exit(0)
           ")
           echo "Selected Simulator UDID: $SIM_ID"
           xcodebuild test \
             -project ThermalGuard.xcodeproj \
             -scheme ThermalGuard \
-            -destination "id=$SIM_ID" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            -destination "id=$SIM_ID"
 
       - name: Build unsigned Release app for iOS device
         run: |

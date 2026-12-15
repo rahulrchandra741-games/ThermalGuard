@@ -3,8 +3,8 @@ import UserNotifications
 
 @MainActor
 final class NotificationService: NSObject, ObservableObject {
-    static let categoryIdentifier = "THERMAL_ALERT_CATEGORY"
-    static let snooze15ActionID = "SNOOZE_15_MIN"
+    nonisolated static let categoryIdentifier = "THERMAL_ALERT_CATEGORY"
+    nonisolated static let snooze15ActionID = "SNOOZE_15_MIN"
 
     @Published private(set) var authorizationStatus: UNAuthorizationStatus = .notDetermined
     @Published private(set) var lastNotificationError: String?

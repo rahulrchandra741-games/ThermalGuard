@@ -246,20 +246,37 @@ struct DashboardView: View {
     private var gamingSessionCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("Gaming Overlay (PiP)", systemImage: "pip.enter")
+                Label("Gaming Monitor", systemImage: "gamecontroller.fill")
                     .font(.headline)
                 Spacer()
-                statusChip(title: "PiP", isOn: pip.isPiPActive)
+                statusChip(title: "Background", isOn: pip.isKeepAliveRunning)
                 statusChip(title: "Island", isOn: liveActivity.isActive)
             }
 
-            Text("Floats a live thermal & battery pill over your game while preserving game audio.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Text(
+                monitor.preferences.showFloatingPiPOverlay
+                ? "Floats a compact thermal & battery pill over your game while preserving game audio."
+                : "Silent Background Mode: monitors heat & sends Normal/Warm/Critical alerts with zero popup over your game."
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
 
-            PiPHostView(pipService: pip)
-                .frame(height: 98)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            Toggle(isOn: $monitor.preferences.showFloatingPiPOverlay) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Floating PiP Window")
+                        .font(.subheadline.weight(.medium))
+                    Text("Keep OFF for zero screen distraction while gaming")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .tint(.accentColor)
+
+            if monitor.preferences.showFloatingPiPOverlay {
+                PiPHostView(pipService: pip)
+                    .frame(height: 98)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            }
 
             HStack(spacing: 10) {
                 Button {

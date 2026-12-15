@@ -22,6 +22,7 @@ final class PiPOverlayService: NSObject, ObservableObject {
     private var lastLevel: AppThermalLevel = .normal
     private var lastBattery = BatterySnapshot(levelPercent: 100, isCharging: false, isFull: false)
     private var sessionStart: Date?
+    private var shouldKeepBackgroundAlive: Bool = false
     private let renderSize = CGSize(width: 340, height: 112)
 
     private struct RenderSignature: Equatable {
@@ -48,26 +49,40 @@ final class PiPOverlayService: NSObject, ObservableObject {
         )
         let controller = AVPictureInPictureController(contentSource: contentSource)
         controller.delegate = self
-        controller.canStartPictureInPictureAutomaticallyFromInline = true
+        controller.canStartPictureInPictureAutomaticallyFromInline = false
         controller.requiresLinearPlayback = true
         pipController = controller
         renderFrameIfNeeded(force: true)
     }
 
-    func startGamingOverlay(sessionStart: Date) {
+    func startGamingOverlay(sessionStart: Date, showPiP: Bool) {
         lastError = nil
         self.sessionStart = sessionStart
+        shouldKeepBackgroundAlive = true
         setupPiPIfNeeded()
         startSilentKeepAliveIfNeeded()
+        setFloatingPiPEnabled(showPiP)
+    }
+
+    func setFloatingPiPEnabled(_ enabled: Bool) {
+        pipController?.canStartPictureInPictureAutomaticallyFromInline = enabled
         renderFrameIfNeeded(force: true)
         pipController?.invalidatePlaybackState()
 
-        if let pipController, !pipController.isPictureInPictureActive {
-            pipController.startPictureInPicture()
+        if enabled {
+            if let pipController, !pipController.isPictureInPictureActive {
+                pipController.startPictureInPicture()
+            }
+        } else {
+            if let pipController, pipController.isPictureInPictureActive {
+                pipController.stopPictureInPicture()
+            }
         }
     }
 
     func stopGamingOverlay() {
+        shouldKeepBackgroundAlive = false
+        pipController?.canStartPictureInPictureAutomaticallyFromInline = false
         if let pipController, pipController.isPictureInPictureActive {
             pipController.stopPictureInPicture()
         }
@@ -410,7 +425,9 @@ extension PiPOverlayService: AVPictureInPictureControllerDelegate {
     ) {
         Task { @MainActor in
             self.isPiPActive = false
-            self.stopSilentKeepAlive()
+            if !self.shouldKeepBackgroundAlive {
+                self.stopSilentKeepAlive()
+            }
         }
     }
 

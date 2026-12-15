@@ -85,6 +85,11 @@ struct SettingsView: View {
                     )
 
                     Toggle(
+                        "Show Floating PiP Window",
+                        isOn: $monitor.preferences.showFloatingPiPOverlay
+                    )
+
+                    Toggle(
                         "Notify When Cooled Back Down",
                         isOn: $monitor.preferences.notifyOnCoolDown
                     )

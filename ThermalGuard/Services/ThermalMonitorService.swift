@@ -19,6 +19,9 @@ final class ThermalMonitorService: ObservableObject {
     @Published var preferences: ThermalPreferences {
         didSet {
             savePreferences()
+            if oldValue.showFloatingPiPOverlay != preferences.showFloatingPiPOverlay, isSessionActive {
+                pipService.setFloatingPiPEnabled(preferences.showFloatingPiPOverlay)
+            }
             evaluateNow(recordSample: false)
         }
     }
@@ -125,17 +128,21 @@ final class ThermalMonitorService: ObservableObject {
         HapticFeedback.impact(.medium)
         let start = Date()
         activeSessionStart = start
-        pipService.startGamingOverlay(sessionStart: start)
+        pipService.startGamingOverlay(
+            sessionStart: start,
+            showPiP: preferences.showFloatingPiPOverlay
+        )
         liveActivityService.start(
             level: currentLevel,
             rawStateLabel: rawState.displayLabel,
             battery: battery
         )
+        let modeLabel = preferences.showFloatingPiPOverlay ? "PiP Overlay" : "Silent Background"
         appendLog(
             level: currentLevel,
             rawStateLabel: rawState.displayLabel,
             battery: battery,
-            message: "Gaming monitor started"
+            message: "Gaming monitor started (\(modeLabel))"
         )
     }
 

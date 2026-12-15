@@ -82,6 +82,36 @@ struct ThermalPreferences: Equatable, Codable, Sendable {
     var notifyOnCoolDown: Bool = true
     var alertOnlyWhenChargingForWarm: Bool = false
     var hotChargingThresholdPercent: Int = 80 // 0 disables the charge-cap guard
+    var showFloatingPiPOverlay: Bool = false
+
+    init(
+        cooldownSeconds: TimeInterval = 120,
+        coolDownDebounceSeconds: TimeInterval = 30,
+        treatSeriousAsCritical: Bool = true,
+        notifyOnCoolDown: Bool = true,
+        alertOnlyWhenChargingForWarm: Bool = false,
+        hotChargingThresholdPercent: Int = 80,
+        showFloatingPiPOverlay: Bool = false
+    ) {
+        self.cooldownSeconds = cooldownSeconds
+        self.coolDownDebounceSeconds = coolDownDebounceSeconds
+        self.treatSeriousAsCritical = treatSeriousAsCritical
+        self.notifyOnCoolDown = notifyOnCoolDown
+        self.alertOnlyWhenChargingForWarm = alertOnlyWhenChargingForWarm
+        self.hotChargingThresholdPercent = hotChargingThresholdPercent
+        self.showFloatingPiPOverlay = showFloatingPiPOverlay
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        cooldownSeconds = try c.decodeIfPresent(TimeInterval.self, forKey: .cooldownSeconds) ?? 120
+        coolDownDebounceSeconds = try c.decodeIfPresent(TimeInterval.self, forKey: .coolDownDebounceSeconds) ?? 30
+        treatSeriousAsCritical = try c.decodeIfPresent(Bool.self, forKey: .treatSeriousAsCritical) ?? true
+        notifyOnCoolDown = try c.decodeIfPresent(Bool.self, forKey: .notifyOnCoolDown) ?? true
+        alertOnlyWhenChargingForWarm = try c.decodeIfPresent(Bool.self, forKey: .alertOnlyWhenChargingForWarm) ?? false
+        hotChargingThresholdPercent = try c.decodeIfPresent(Int.self, forKey: .hotChargingThresholdPercent) ?? 80
+        showFloatingPiPOverlay = try c.decodeIfPresent(Bool.self, forKey: .showFloatingPiPOverlay) ?? false
+    }
 }
 
 struct ThermalDecision: Equatable, Sendable {

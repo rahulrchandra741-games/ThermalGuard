@@ -39,9 +39,10 @@ jobs:
 
       - name: Run unit tests on iOS Simulator
         run: |
+          export SDK_VER
           SDK_VER=$(xcrun --sdk iphonesimulator --show-sdk-version)
           echo "Active iOS Simulator SDK: $SDK_VER"
-          SIM_ID=$(SDK_VER="$SDK_VER" xcrun simctl list devices available -j | python3 -c "
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c "
           import json, os, sys
           sdk_tag = 'iOS-' + os.environ['SDK_VER'].replace('.', '-')
           data = json.load(sys.stdin)
